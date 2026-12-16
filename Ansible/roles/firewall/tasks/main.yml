@@ -26,12 +26,11 @@
     port: "443"
     proto: tcp
 
-- name: Allow app ports
+- name: Allow application ports
   community.general.ufw:
     rule: allow
-    port: "{{ item }}"
+    port: "{{ item.port | string }}"
     proto: tcp
-  loop:
-    - "8081"
-    - "8082"
-    - "8083"
+  loop: "{{ containers }}"
+  loop_control:
+    label: "{{ item.name }}:{{ item.port }}"
