@@ -1,4 +1,4 @@
-app_server_ip: 10.0.0.208
+app_server_ip: <private_ip>
 server_name: "_"
 docker_image: nginx
 

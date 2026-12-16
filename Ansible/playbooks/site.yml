@@ -5,12 +5,14 @@
   roles:
     - firewall
 
-- hosts: app_server
+- name: Configuring Application Server With Docker
+  hosts: app_server
   become: yes
   roles:
     - docker
 
-- hosts: nginx_server
+- name: Configuration Nginx Server With Nginx
+  hosts: nginx_server
   become: yes
   roles:
     - nginx
