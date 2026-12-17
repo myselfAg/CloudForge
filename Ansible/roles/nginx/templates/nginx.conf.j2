@@ -1,6 +1,6 @@
 upstream backend {
 {% for container in containers %}
-    server {{ app_server_ip }}:{{ container.port }};
+    server {{ app_server_ip }}:{{ container.host_port }};
 {% endfor %}
 }
 

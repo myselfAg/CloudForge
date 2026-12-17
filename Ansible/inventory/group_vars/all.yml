@@ -1,13 +1,15 @@
 app_server_ip: <private_ip>
 server_name: "_"
-docker_image: nginx
+docker_image: <image_name>
 
 containers:
   - name: app1
-    port: 8081
+    host_port: <port1>
 
   - name: app2
-    port: 8082
+    host_port: <port2>
 
   - name: app3
-    port: 8083
+    host_port: <port3>
+
+# container_port: <cont_port>

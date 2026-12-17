@@ -7,6 +7,6 @@ services:
     container_name: "{{ container.name }}"
     restart: always
     ports:
-      - "{{ container.port }}:80"
+      - "{{ container.host_port }}:80"
 
 {% endfor %}
