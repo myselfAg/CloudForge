@@ -29,8 +29,8 @@
 - name: Allow application ports
   community.general.ufw:
     rule: allow
-    port: "{{ item.port | string }}"
+    port: "{{ item.host_port | string }}"
     proto: tcp
   loop: "{{ containers }}"
   loop_control:
-    label: "{{ item.name }}:{{ item.port }}"
+    label: "{{ item.name }}:{{ item.host_port }}"
