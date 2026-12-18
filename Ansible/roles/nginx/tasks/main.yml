@@ -4,38 +4,48 @@
     update_cache: yes
     
 - name: Install nginx
-  apt:
+  ansible.builtin.apt:
     name: nginx
     state: present
 
 - name: Create certificate directory
-  file:
-    path: /home/ubuntu/nginx-certs
+  ansible.builtin.file:
+    path: /etc/nginx/ssl
     state: directory
     owner: ubuntu
     group: ubuntu
     mode: '0755'
 
 - name: Copy certificate
-  copy:
-    src: /home/ubuntu/nginx-certs/nginx-selfsigned.crt
-    dest: /home/ubuntu/nginx-certs/nginx-selfsigned.crt
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../public/certificates/nginx-selfsigned.crt"
+    dest: /etc/nginx/ssl/nginx-selfsigned.key
     mode: '0644'
 
 - name: Copy private key
-  copy:
+  ansible.builtin.copy:
     src: /home/ubuntu/nginx-certs/nginx-selfsigned.key
-    dest: /home/ubuntu/nginx-certs/nginx-selfsigned.key
+    # content: "{{ lookup('ansible.builtin.env', 'NGINX_SSL_PRIVATE_KEY') }}"
+    dest: /etc/nginx/ssl/nginx-selfsigned.key
     mode: '0600'
-
-- name: Configure nginx load balancer
-  template:
-    src: nginx.conf.j2
-    dest: /etc/nginx/sites-available/default
+  no_log: true
   notify: Restart Nginx
 
+- name: Configure nginx load balancer
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Nginx
+
+- name: Validate nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
 - name: Ensure nginx is running
-  service:
+  ansible.builtin.service:
     name: nginx
     state: started
     enabled: yes
