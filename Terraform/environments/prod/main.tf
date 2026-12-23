@@ -15,4 +15,6 @@ module "vpc" {
   subnet_cidr_block = var.subnet_cidr_block
   subnet_name = var.subnet_name
   subnet_zone = var.subnet_zone
+  from_port = var.from_port
+  to_port = var.to_port
 }

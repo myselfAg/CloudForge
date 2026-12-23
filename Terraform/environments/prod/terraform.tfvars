@@ -9,3 +9,6 @@ vpc_name = "myvpc"
 subnet_cidr_block = "10.0.0.0/24"
 subnet_name = "subnet1"
 subnet_zone = "ap-south-1b"
+
+from_port = 3001
+to_port = 3003
