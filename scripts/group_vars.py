@@ -43,9 +43,9 @@ with open("Ansible/inventory/group_vars/all.yml", "w") as vars_file:
 
     for i in range(1, 4):
         vars_file.write(f"  - name: app{i}\n")
-        vars_file.write(f"    host_port: {8080 + i}\n")
+        vars_file.write(f"    host_port: {3000 + i}\n")
         vars_file.write("\n")
 
-    # vars_file.write(f"container_port: {3000}\n")
+    vars_file.write(f"container_port: {3000}\n")
 
 print("Group variables generated successfully")

@@ -12,4 +12,4 @@ containers:
   - name: app3
     host_port: <port3>
 
-# container_port: <cont_port>
+container_port: <cont_port>

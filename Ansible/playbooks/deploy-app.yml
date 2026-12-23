@@ -1,0 +1,10 @@
+---
+- name: Deploy updated CloudForge application
+  hosts: app_server
+  become: yes
+
+  tasks:
+    - name: Deploy application containers
+      ansible.builtin.import_role:
+        name: docker
+        tasks_from: deploy

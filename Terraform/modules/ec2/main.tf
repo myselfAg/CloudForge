@@ -12,5 +12,5 @@ resource "aws_instance" "web_server" {
 
 resource "aws_key_pair" "cloudforge" {
   key_name   = "cloudforge-key"
-  public_key = file("../../../public/keys/cloudforge-key.pub")
+  public_key = file("~/CloudForge/public/keys/cloudforge-key.pub")
 }

@@ -1,0 +1,18 @@
+---
+- name: Generate Docker Compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/app/docker-compose.yml
+    mode: '0644'
+
+- name: Pull application image
+  ansible.builtin.command:
+    cmd: docker compose pull
+    chdir: /opt/app
+  changed_when: false
+
+- name: Deploy application containers
+  ansible.builtin.command:
+    cmd: docker compose up -d
+    chdir: /opt/app
+  changed_when: false

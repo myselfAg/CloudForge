@@ -5,8 +5,8 @@ services:
   {{ container.name }}:
     image: "{{ docker_image }}"
     container_name: "{{ container.name }}"
-    restart: always
+    restart: unless-stopped
     ports:
-      - "{{ container.host_port }}:80"
+      - "{{ container.host_port }}:{{ container_port }}"
 
 {% endfor %}
