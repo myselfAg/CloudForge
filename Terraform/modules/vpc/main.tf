@@ -62,29 +62,42 @@ resource "aws_security_group" "allow_ports" {
     cidr_blocks = [ "0.0.0.0/0" ]
   }
 
-  ingress {
-    description = "App Port 8081"
-    from_port   = 8081
-    to_port     = 8081
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  # ingress {
+  #   description = "App Port 8081"
+  #   from_port   = 8081
+  #   to_port     = 8081
+  #   protocol    = "tcp"
+  #   cidr_blocks = ["0.0.0.0/0"]
+  # }
+
+  # ingress {
+  #   description = "App Port 8082"
+  #   from_port   = 8082
+  #   to_port     = 8082
+  #   protocol    = "tcp"
+  #   cidr_blocks = ["0.0.0.0/0"]
+  # }
+
+  # ingress {
+  #   description = "App Port 8083"
+  #   from_port   = 8083
+  #   to_port     = 8083
+  #   protocol    = "tcp"
+  #   cidr_blocks = ["0.0.0.0/0"]
+  # }
 
   ingress {
-    description = "App Port 8082"
-    from_port   = 8082
-    to_port     = 8082
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  description = "Allow Nginx to access Docker applications"
 
-  ingress {
-    description = "App Port 8083"
-    from_port   = 8083
-    to_port     = 8083
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  from_port = 3001
+  to_port   = 3003
+  protocol  = "tcp"
+
+  cidr_blocks = ["0.0.0.0/0"]
+
+  # cidr_blocks = ["10.0.0.59/32"]
+}
+
 
   egress {
     from_port   = 0
