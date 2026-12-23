@@ -65,8 +65,8 @@ resource "aws_security_group" "allow_ports" {
   ingress {
   description = "Allow Nginx to access Docker applications"
 
-  from_port = 3001
-  to_port   = 3003
+  from_port = var.from_port
+  to_port   = var.to_port
   protocol  = "tcp"
 
   cidr_blocks = ["0.0.0.0/0"]
