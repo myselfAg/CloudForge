@@ -7,7 +7,7 @@ project_dir = Path(__file__).resolve().parent.parent
 
 key_path = os.getenv(
     "ANSIBLE_KEY_PATH",
-    "/home/ubuntu/cloudforge-key"
+    os.path.expanduser("~/.ssh/cloudforge-key")
 )
 
 os.chdir(project_dir / "Terraform/environments/prod")

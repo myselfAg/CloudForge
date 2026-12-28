@@ -1,0 +1,200 @@
+name: CloudForge CI/CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Select deployment action"
+        required: true
+        type: choice
+        options:
+          - terraform-apply
+          - terraform-destroy
+          - deploy-app
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudforge-production
+  cancel-in-progress: false
+
+jobs:
+
+  terraform-apply:
+    if: inputs.action == 'terraform-apply'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Install Ansible
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible-core
+          ansible-galaxy collection install community.general
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/cloudforge-key
+          chmod 600 ~/.ssh/cloudforge-key
+
+      - name: Terraform Bootstrap Init
+        working-directory: Terraform/bootstrap/backend
+        run: terraform init
+
+      - name: Terraform Bootstrap Apply
+        working-directory: Terraform/bootstrap/backend
+        run: terraform apply -auto-approve
+
+      - name: Terraform Init
+        working-directory: Terraform/environments/prod
+        run: terraform init
+
+      - name: Terraform Apply
+        working-directory: Terraform/environments/prod
+        run: terraform apply -auto-approve
+
+      - name: Generate Ansible inventory
+        run: python3 scripts/inventory.py
+        env:
+          ANSIBLE_KEY_PATH: /home/runner/.ssh/cloudforge-key
+
+      - name: Generate Ansible variables
+        run: python3 scripts/group_vars.py
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Application/counter
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:latest
+
+      - name: Update application image
+        run: |
+          sed -i \
+            's|^docker_image:.*|docker_image: ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}|' \
+            Ansible/inventory/group_vars/all.yml
+
+      - name: Configure infrastructure and deploy application
+        working-directory: Ansible
+        run: ansible-playbook playbooks/site.yml
+
+
+  terraform-destroy:
+    if: inputs.action == 'terraform-destroy'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        working-directory: Terraform/environments/prod
+        run: terraform init
+
+      - name: Terraform Destroy
+        working-directory: Terraform/environments/prod
+        run: terraform destroy -auto-approve
+
+
+  deploy-app:
+    if: inputs.action == 'deploy-app'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Install Ansible
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible-core
+          ansible-galaxy collection install community.general
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/cloudforge-key
+          chmod 600 ~/.ssh/cloudforge-key
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push updated application
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Application/counter
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:latest
+
+      - name: Terraform Init
+        working-directory: Terraform/environments/prod
+        run: terraform init
+
+      - name: Generate inventory
+        run: python3 scripts/inventory.py
+        env:
+          ANSIBLE_KEY_PATH: /home/runner/.ssh/cloudforge-key
+
+      - name: Generate group variables
+        run: python3 scripts/group_vars.py
+
+      - name: Update application image
+        run: |
+          sed -i \
+            's|^docker_image:.*|docker_image: ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}|' \
+            Ansible/inventory/group_vars/all.yml
+
+      - name: Deploy updated application
+        working-directory: Ansible
+        run: ansible-playbook playbooks/deploy-app.yml

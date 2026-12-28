@@ -1,13 +1,4 @@
 ---
-- name: Install UFW
-  ansible.builtin.apt:
-    name: ufw
-    state: present
-
-- name: Enable UFW
-  community.general.ufw:
-    state: enabled
-
 - name: Allow SSH
   community.general.ufw:
     rule: allow
@@ -34,3 +25,12 @@
   loop: "{{ containers }}"
   loop_control:
     label: "{{ item.name }}:{{ item.host_port }}"
+
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
