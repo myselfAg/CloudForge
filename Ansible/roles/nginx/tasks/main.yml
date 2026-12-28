@@ -22,10 +22,12 @@
     dest: /etc/nginx/ssl/nginx-selfsigned.crt
     mode: '0644'
 
-- name: Copy private key
+- name: Copy private key from github secret
   ansible.builtin.copy:
-    src: /tmp/nginx-selfsigned.key
+    content: "{{ lookup('ansible.builtin.env', 'NGINX_SSL_PRIVATE_KEY') }}"
     dest: /etc/nginx/ssl/nginx-selfsigned.key
+    owner: root
+    group: root
     mode: '0400'
   no_log: true
   notify: Restart Nginx

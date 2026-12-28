@@ -80,6 +80,7 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
+          registry: docker.io
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
@@ -87,10 +88,11 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./Application/counter
+          file: ./Application/counter/Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:latest
+           ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:latest
+           ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}
 
       - name: Update application image
         run: |
@@ -100,6 +102,8 @@ jobs:
 
       - name: Configure infrastructure and deploy application
         working-directory: Ansible
+        env:
+            NGINX_SSL_PRIVATE_KEY: ${{ secrets.NGINX_SSL_PRIVATE_KEY }}
         run: ansible-playbook playbooks/site.yml
 
 
@@ -165,6 +169,7 @@ jobs:
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
+          registry: docker.io
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
@@ -172,10 +177,11 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./Application/counter
+          file: ./Application/counter/Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:latest
+           ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:latest
+           ${{ secrets.DOCKERHUB_USERNAME }}/cloudforge-counter:${{ github.sha }}
 
       - name: Terraform Init
         working-directory: Terraform/environments/prod
